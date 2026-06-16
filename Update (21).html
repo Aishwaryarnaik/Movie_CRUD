@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movie Records</title>
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f2f5;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    color: #333;
+}
+
+h1 { margin: 30px 0 20px; color: #2c3e50; font-size: 2.5rem; }
+
+table {
+    margin: 20px auto;
+    border-collapse: collapse;
+    width: 95%;
+    max-width: 1500px;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+th, td { 
+padding: 12px 10px; 
+text-align: center; 
+vertical-align: middle; 
+border-bottom: 1px solid #ddd; 
+}
+
+th { background-color: #1abc9c; color: white; }
+
+td img { width: 100px; height: 100px; object-fit: cover; border-radius: 6px; cursor: pointer; transition: transform 0.3s; }
+td img:hover { transform: scale(1.05); }
+
+td button { background-color: #1abc9c; color: white; border: none; padding: 8px 15px; margin: 3px 2px; border-radius: 6px; cursor: pointer; font-weight: 500; transition: all 0.3s; }
+td button:hover { background-color: #16a085; transform: scale(1.05); }
+
+td.description { max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media screen and (max-width: 900px) {
+    td img { width: 80px; height: 80px; }
+    td.description { max-width: 140px; }
+    td iframe { width: 150px; height: 90px; }
+}
+
+/* Lightbox styles */
+.lightbox {
+    display: none;
+    position: fixed;
+    z-index: 100;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.9);
+    text-align: center;
+    padding-top: 50px;
+}
+
+.lightbox img, .lightbox iframe {
+    max-width: 90%;
+    max-height: 80%;
+    border-radius: 8px;
+}
+
+.lightbox:target { display: block; }
+
+.lightbox .close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    color: white;
+    font-size: 40px;
+    text-decoration: none;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<h1>Movie Records</h1>
+<p th:text="${message}"></p>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Genre</th>
+        <th>Image</th>
+        <th>Trailer</th>
+        <th>Rating</th>
+        <th>Action</th>
+    </tr>
+
+    <tr th:each="movie : ${movies}">
+        <td th:text="${movie.id}"></td>
+        <td th:text="${movie.name}"></td>
+        <td class="description" th:text="${movie.description}"></td>
+        <td th:text="${movie.genre}"></td>
+
+        <!-- Image lightbox -->
+        <td>
+            <a th:href="'#img' + ${movie.id}">
+                <img th:src="${movie.imageLink}" alt="Image"/>
+            </a>
+        </td>
+
+        <!-- Trailer lightbox -->
+       <td><iframe width="200" height="120" th:src="@{'https://www.youtube.com/embed/' + ${movie.trailerLink}}">
+       </iframe>
+       </td>
+        <!-- Rating column -->
+    <td th:text="${movie.rating}"></td>
+
+    <!-- Action column -->
+    <td>
+        <a th:href="@{'/update?id=' + ${movie.id}}"><button>Edit</button></a>
+        <a th:href="@{'/delete?id=' + ${movie.id}}" 
+           onclick="return confirm('Are you sure you want to delete this movie?');">
+            <button>Delete</button>
+        </a>
+    </td>
+</table>
+
+<!-- Image Lightboxes -->
+<div th:each="movie : ${movies}" th:id="'img' + ${movie.id}" class="lightbox">
+    <a href="#" class="close">&times;</a>
+    <img th:src="${movie.imageLink}" alt="Full Image"/>
+</div>
+
+<!-- Trailer Lightboxes -->
+<div th:each="movie : ${movies}" th:id="'vid' + ${movie.id}" class="lightbox">
+    <a href="#" class="close">&times;</a>
+    <iframe width="800" height="450" th:src="'https://www.youtube.com/embed/' + ${#strings.substringAfter(movie.trailerLink,'v=')}" frameborder="0" allowfullscreen></iframe>
+</div>
+
+<!-- Back button at bottom -->
+<br>
+<div style="text-align:center; margin-bottom:20px;">
+    <a th:href="@{/}" style="text-decoration:none; padding:10px 20px; background:#1abc9c; color:white; border-radius:6px;">Back</a>
+</div>
+
+</body>
+</html>

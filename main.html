@@ -1,0 +1,74 @@
+package com.A6.moviecrud.controller;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.A6.moviecrud.entity.Movie;
+import com.A6.moviecrud.repository.MovieRepository;
+
+@Controller
+public class MovieController {
+
+	@Autowired
+	MovieRepository repository;
+
+	@GetMapping("/")
+	public String loadMain() {
+		return "main.html";
+	}
+
+	@GetMapping("/insert")
+	public String loadInsertForm(ModelMap map) {
+	    map.put("movie", new Movie()); // Add empty movie for form binding
+	    return "insert"; // Thymeleaf will resolve insert.html
+	}
+
+
+	@GetMapping("/fetch")
+	public String fetch(ModelMap map) {
+		List<Movie> movies = repository.findAll();
+		if (movies.isEmpty()) {
+			map.put("message", "No Records Present");
+			return "main.html";
+		}
+		map.put("movies", movies);
+		return "fetch.html";
+	}
+
+	@PostMapping("/insert")
+	public String saveRecord(@ModelAttribute Movie movie, ModelMap map) {
+	    repository.save(movie);
+	    map.put("message", "Movie Added Successfully");
+	    return "main"; // no need to add .html, Thymeleaf resolves it automatically
+	}
+
+
+	@GetMapping("/update")
+	public String loadUpdateForm(@RequestParam long id, ModelMap map) {
+		Optional<Movie> optMovie = repository.findById(id);
+		map.put("movie", optMovie.get());
+		return "update.html";
+	}
+
+	@PostMapping("/updates")
+	public String updateRecord(Movie movie) {
+		repository.save(movie); // Save updated movie
+		return "redirect:/fetch"; // Redirect to fetch all movies
+	}
+
+	@GetMapping("/delete")
+	public String delete(@RequestParam long id, ModelMap map) {
+		repository.deleteById(id);
+		map.put("message", "Movie Deleted Successfully");
+		return fetch(map);
+	}
+
+}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Record</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .form-container {
+            background-color: #fff;
+            padding: 30px 40px;
+            border-radius: 10px;
+            box-shadow: 0px 5px 15px rgba(0,0,0,0.2);
+            width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        input[type="text"], input[type="url"], input[type="number"] {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .rating-group {
+            margin: 15px 0;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        label {
+            margin-right: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>Add Record</h1>
+
+        <form th:action="@{/insert}" th:object="${movie}" method="post">
+    <input type="text" th:field="*{name}" placeholder="Enter Movie Name" required>
+    <input type="text" th:field="*{description}" placeholder="Enter Movie Description" required>
+    <input type="text" th:field="*{imageLink}" placeholder="Enter Movie Image Link" required>
+    <input type="text" th:field="*{trailerLink}" placeholder="Enter Movie Trailer Link" required>
+    <input type="text" th:field="*{genre}" placeholder="Enter Movie Genre" required>
+
+    Rating:
+    <input type="radio" th:field="*{rating}" value="1"> 1
+    <input type="radio" th:field="*{rating}" value="2"> 2
+    <input type="radio" th:field="*{rating}" value="3"> 3
+    <input type="radio" th:field="*{rating}" value="4"> 4
+    <input type="radio" th:field="*{rating}" value="5"> 5
+
+    <button type="submit">Add Movie</button>
+</form>
+
+       
+    </div>
+</body>
+</html>
